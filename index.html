@@ -100,7 +100,10 @@
     <div class="actions" id="res-actions"></div>
   </main>
 
-  <p class="foot">Word Hunt · a quiet word game</p>
+  <footer class="site-footer">
+    <p class="visitor-counter" hidden><span id="visitor-count" class="visitor-count">—</span> visitors</p>
+    <button type="button" id="clear-cache" class="cache-reset">Clear cache &amp; reload</button>
+  </footer>
 </div>
 
 <dialog id="how">
@@ -117,5 +120,8 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/site-footer.js"></script>
+<!-- Analytics beacon (shared GoatCounter site; counts are per-path). Deliberately not precached by the service worker. -->
+<script data-goatcounter="https://yvj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
