@@ -1,0 +1,1 @@
+{ "name": "wordhunt", "private": true, "type": "module", "scripts": { "test": "node --test test/", "dict": "node scripts/build-dict.mjs" } }

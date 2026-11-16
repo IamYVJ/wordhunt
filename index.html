@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Word Hunt</title>
+  <meta name="description" content="A quiet, typographic word-finding game. Play solo or with friends, peer to peer." />
+  <meta name="theme-color" content="#F5F2EA" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>try{var t=localStorage.getItem('wh.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="brand" id="brand" aria-label="Home">Word<span>Hunt</span></button>
+    <div class="top-r">
+      <span id="net" class="net" hidden></span>
+      <button class="icon" id="theme" aria-label="Toggle theme" title="Theme">◐</button>
+      <button class="icon" id="help" aria-label="How to play" title="How to play">?</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="screen">
+    <h1 class="hero">Find the<br /><em>words</em> hidden<br />in the grid.</h1>
+    <p class="lede">Trace letters through neighbouring tiles. Longer words are worth far more. Play alone, or race friends peer to peer.</p>
+    <label class="field"><span>Your name</span><input id="name" maxlength="16" placeholder="Anonymous" autocomplete="off" /></label>
+    <nav class="rows">
+      <button class="row" data-go="solo"><b>Play solo</b><small>Six ways to play alone</small><i>→</i></button>
+      <button class="row" data-go="host"><b>Host a room</b><small>Share a four-letter code</small><i>→</i></button>
+      <button class="row" data-go="join"><b>Join a room</b><small>Enter a friend’s code</small><i>→</i></button>
+    </nav>
+    <p class="fine" id="dictnote">Loading dictionary…</p>
+  </main>
+
+  <!-- SOLO MODE PICKER -->
+  <main id="solo" class="screen" hidden>
+    <button class="back" data-go="home">← Back</button>
+    <h2 class="title">Choose a mode</h2>
+    <div class="rows" id="solo-modes"></div>
+  </main>
+
+  <!-- JOIN -->
+  <main id="join" class="screen" hidden>
+    <button class="back" data-go="home">← Back</button>
+    <h2 class="title">Join a room</h2>
+    <label class="field"><span>Room code</span>
+      <input id="code" class="code-in" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
+    <button class="btn" id="join-go">Join</button>
+    <p class="fine" id="join-msg"></p>
+  </main>
+
+  <!-- LOBBY -->
+  <main id="lobby" class="screen" hidden>
+    <button class="back" id="leave">← Leave</button>
+    <p class="label">Room code</p>
+    <button class="code" id="code-show" title="Copy invite link">····</button>
+    <p class="fine" id="copied">Tap the code to copy an invite link.</p>
+    <p class="label">Players</p>
+    <ul class="roster" id="roster"></ul>
+    <p class="label">Mode</p>
+    <div class="rows" id="lobby-modes"></div>
+    <button class="btn" id="start">Start round</button>
+    <p class="fine" id="wait" hidden>Waiting for the host to start…</p>
+  </main>
+
+  <!-- GAME -->
+  <main id="game" class="screen" hidden>
+    <div class="hud">
+      <div><p class="label" id="hud-l1">Time</p><p class="big mono" id="timer">3:00</p></div>
+      <div class="hud-c"><p class="label" id="mode-name">Classic</p><p class="mono small" id="who"></p></div>
+      <div class="r"><p class="label" id="hud-l2">Score</p><p class="big mono" id="score">0</p></div>
+    </div>
+    <div class="current" id="current" aria-live="polite">&nbsp;</div>
+    <div class="board-wrap">
+      <div class="board" id="board"><svg id="trail" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="trail-line" points="" /></svg></div>
+      <div class="veil" id="veil"><span id="veil-t">3</span></div>
+    </div>
+    <div class="found-head"><p class="label" id="found-label">Found · 0</p><button class="link" id="finish" hidden>Finish</button></div>
+    <div class="found" id="found"></div>
+  </main>
+
+  <!-- RESULTS -->
+  <main id="results" class="screen" hidden>
+    <p class="label" id="res-sub">Round over</p>
+    <h2 class="title" id="res-title">Results</h2>
+    <ol class="board-list" id="standings"></ol>
+    <p class="label" id="res-l1">Your words</p>
+    <div class="found" id="my-words"></div>
+    <p class="label" id="res-l2">What you missed</p>
+    <div class="found" id="missed"></div>
+    <div class="board mini" id="mini"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="mini-line" points="" /></svg></div>
+    <p class="fine" id="mini-note">Tap any word to see its path.</p>
+    <div class="actions" id="res-actions"></div>
+  </main>
+
+  <p class="foot">Word Hunt · a quiet word game</p>
+</div>
+
+<dialog id="how">
+  <form method="dialog">
+    <h3>How to play</h3>
+    <p>Drag across <b>neighbouring tiles</b> — including diagonals — to spell a word. Each tile can be used once per word. You can also type, then press Enter.</p>
+    <p>Words must be at least three letters. <b>Qu</b> is a single tile. Longer words score more:</p>
+    <table><tr><td>3–4 letters</td><td>1</td></tr><tr><td>5</td><td>2</td></tr><tr><td>6</td><td>3</td></tr><tr><td>7</td><td>5</td></tr><tr><td>8+</td><td>11</td></tr></table>
+    <p class="fine">To play together, one person hosts a room and others join with its code. Everyone gets the same board.</p>
+    <button class="btn">Got it</button>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
