@@ -22,7 +22,10 @@ function wireCacheReset() {
   btn.addEventListener('click', async () => {
     btn.disabled = true; btn.textContent = 'Clearing…';
     try {
-      // Cache Storage + service worker only; localStorage (name, seat token) is kept.
+      // Cache Storage + service worker only. NEVER touch localStorage. It holds wh.token (the
+      // multiplayer seat identity: clearing it forfeits the player's seat in a live room on
+      // reconnect), wh.name, wh.theme, wh.daily (today's one-attempt Daily result: clearing it
+      // would allow a replay) and wh.best.
       if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
       if (navigator.serviceWorker) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
     } catch { /* reload anyway */ }
