@@ -1,5 +1,5 @@
 // Service worker: precache the app shell (cache-first) and the dictionary (separate, long-lived cache).
-const CACHE = 'wordhunt-v2', DICT = 'wordhunt-dict-v1';
+const CACHE = 'wordhunt-v3', DICT = 'wordhunt-dict-v1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/styles.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['main', 'config', 'storage', 'session', 'trace', 'board', 'solver', 'scoring', 'modes', 'rng', 'dict', 'site-footer'].map((n) => `js/${n}.js`)];
 const EXTERNAL = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];

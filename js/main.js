@@ -258,9 +258,11 @@ function showResults(s) {
   $('res-title').textContent = solo ? `${me.score} ${mode.scoring === 'longest' ? 'letters' : 'points'}` : res.team != null ? `Team ${res.team}` : me.rank === 1 && res.players.length > 1 ? 'You won' : 'Results';
   $('standings').innerHTML = res.players.map((p) => {
     const sp = s.players.find((x) => x.id === p.id);
-    return `<li class="${p.id === you ? 'me' : ''} ${p.rank === 1 ? 'first' : ''}"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}<small>${p.words.length} words${p.longest ? ' · longest ' + p.longest : ''}${sp && s.players.length > 1 && mode.scoring !== 'coop' ? ' · total ' + sp.total : ''}</small></span><span class="sc">${p.score}</span></li>`;
+    const name = res.players.length > 1 ? `<button type="button" class="who" data-pid="${esc(p.id)}">${esc(p.name)}</button>` : esc(p.name);
+    return `<li class="${p.id === you ? 'me' : ''} ${p.rank === 1 ? 'first' : ''}"><span class="rk">${p.rank}</span><span class="nm">${name}<small>${p.words.length} words${p.longest ? ' · longest ' + p.longest : ''}${sp && s.players.length > 1 && mode.scoring !== 'coop' ? ' · total ' + sp.total : ''}</small></span><span class="sc">${p.score}</span></li>`;
   }).join('');
-  $('my-words').innerHTML = me.words.slice().sort((a, b) => b.w.length - a.w.length || (a.w < b.w ? -1 : 1)).map((x) => `<span class="mine ${x.dup ? 'dup' : ''}" data-w="${x.w}">${disp(x.w)}<sup>${x.pts}</sup></span>`).join('') || '<span class="fine">None this round.</span>';
+  cur.res = res; cur.me = me.id;
+  showWords(me.id);
   // solve the board to show what was missed
   const all = solve(tiles, size, dict, mode.minLen);
   cur.all = all;
@@ -291,6 +293,19 @@ function showResults(s) {
     add('Leave', leave, true);
   }
 }
+// post-game: whose words are listed (yours by default; click a name to switch)
+function showWords(pid) {
+  const p = cur.res.players.find((x) => x.id === pid); if (!p) return;
+  $('res-l1').textContent = p.id === cur.me ? 'Your words' : `${p.name}’s words`;
+  $('my-words').innerHTML = p.words.slice().sort((a, b) => b.w.length - a.w.length || (a.w < b.w ? -1 : 1)).map((x) => `<span class="mine ${x.dup ? 'dup' : ''}" data-w="${x.w}">${disp(x.w)}<sup>${x.pts}</sup></span>`).join('') || '<span class="fine">None this round.</span>';
+  $('standings').querySelectorAll('.who').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pid === pid)));
+}
+$('standings').addEventListener('click', (e) => {
+  const pid = e.target.closest('li')?.querySelector('.who')?.dataset.pid; if (!pid || !cur?.res) return;
+  showWords(pid);
+  $('mini').querySelectorAll('.tile').forEach((t) => t.classList.remove('hi'));
+  $('mini-line').setAttribute('points', '');
+});
 $('results').addEventListener('click', (e) => {
   const w = e.target.closest('[data-w]')?.dataset.w; if (!w || !cur?.all) return;
   const path = cur.all.get(w) || null, { size } = cur.mini;
